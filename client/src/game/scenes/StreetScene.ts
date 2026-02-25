@@ -48,6 +48,14 @@ export class StreetScene extends Phaser.Scene {
   create() {
     this.physics.world.setBounds(0, 52, 800, 548);
 
+    if (!this.textures.exists('playerDot')) {
+      const g = this.add.graphics();
+      g.fillStyle(0xffffff, 1);
+      g.fillCircle(20, 20, 20);
+      g.generateTexture('playerDot', 40, 40);
+      g.destroy();
+    }
+
     this.transitioning = false;
 
     if (!this.scene.isActive('HudScene')) {
