@@ -34,6 +34,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.setCollideWorldBounds(true);
     body.setBounce(0.2, 0.2);
     body.setMaxVelocity(PLAYER_SPEED, PLAYER_SPEED);
+    body.setDrag(1000, 1000);
 
     this.playerGraphics = scene.add.graphics();
     this.nameText = scene.add.text(x, y - 24, 'ASTRO', {
@@ -56,6 +57,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.qKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Q);
       this.spaceKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
       this.shiftKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+
+      const resetKeys = () => {
+        if (scene.input.keyboard) {
+          scene.input.keyboard.resetKeys();
+        }
+      };
+      window.addEventListener('blur', resetKeys);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) resetKeys();
+      });
+      scene.game.canvas.addEventListener('mouseout', resetKeys);
     }
   }
 
