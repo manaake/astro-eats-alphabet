@@ -22,11 +22,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   isSniffing: boolean = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, '');
+    if (!scene.textures.exists('playerDot')) {
+      const g = scene.add.graphics();
+      g.fillStyle(0xffffff, 1);
+      g.fillCircle(PLAYER_SIZE, PLAYER_SIZE, PLAYER_SIZE);
+      g.generateTexture('playerDot', PLAYER_SIZE * 2, PLAYER_SIZE * 2);
+      g.destroy();
+    }
+    super(scene, x, y, 'playerDot');
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.setDisplaySize(PLAYER_SIZE * 2, PLAYER_SIZE * 2);
     this.setVisible(false);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(PLAYER_SIZE - 2);
