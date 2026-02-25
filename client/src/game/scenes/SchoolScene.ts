@@ -6,7 +6,14 @@ import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
 
 const SCHOOL_ITEMS: ItemConfig[] = [
+  { letter: 'L', name: 'Litter Box', color: 0xb5651d, x: 350, y: 150, shape: 'rect' },
+  { letter: 'M', name: 'Mouldy Meat Pie', color: 0x6b8e23, x: 700, y: 120, shape: 'circle' },
+  { letter: 'N', name: 'Nasty Nappy Bin', color: 0x7f8c8d, x: 150, y: 350, shape: 'rect' },
   { letter: 'P', name: 'Pencil Case', color: 0x1abc9c, x: 600, y: 200, shape: 'rect' },
+  { letter: 'Q', name: 'Questionable Quiche', color: 0xd4a574, x: 450, y: 450, shape: 'triangle' },
+  { letter: 'U', name: 'Used Tissue', color: 0xf0e6d2, x: 300, y: 500, shape: 'rect' },
+  { letter: 'X', name: 'Xylophone', color: 0xe74c3c, x: 700, y: 400, shape: 'rect' },
+  { letter: 'Y', name: 'Yoghurt Lid', color: 0xffc0cb, x: 500, y: 550, shape: 'circle' },
 ];
 
 const RULER_ITEM: ItemConfig = {
@@ -253,8 +260,37 @@ export class SchoolScene extends Phaser.Scene {
     if (item.isTool && item.letter === 'RULER') {
       store.extendedReachUntil = Date.now() + 15000;
       this.showEffect(item.x, item.y, 'Ruler! Extended Reach 15s');
-    } else {
-      this.showEffect(item.x, item.y, `${item.letter} collected!`);
+      return;
+    }
+
+    switch (item.letter) {
+      case 'L':
+        this.showEffect(item.x, item.y, 'L! Stink cloud!');
+        break;
+      case 'M':
+        this.showEffect(item.x, item.y, 'M! Mouldy pie... flies!');
+        break;
+      case 'N':
+        this.showEffect(item.x, item.y, 'N! Nasty nappy stench!');
+        break;
+      case 'P':
+        this.showEffect(item.x, item.y, 'P! Pencils everywhere!');
+        break;
+      case 'Q':
+        this.showEffect(item.x, item.y, 'Q! Mystery quiche...');
+        break;
+      case 'U':
+        this.showEffect(item.x, item.y, 'U! Achoo! Sneeze!');
+        break;
+      case 'X':
+        this.showEffect(item.x, item.y, 'X! CLANG CLANG!');
+        break;
+      case 'Y':
+        this.showEffect(item.x, item.y, 'Y! Plastic chew!');
+        break;
+      default:
+        this.showEffect(item.x, item.y, `${item.letter} collected!`);
+        break;
     }
   }
 

@@ -5,8 +5,9 @@ import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
 
 const BEACH_ITEMS: ItemConfig[] = [
-  { letter: 'J', name: 'Jellyfish', color: 0x9b59b6, x: 300, y: 300, shape: 'triangle' },
-  { letter: 'O', name: 'Octopus', color: 0xe91e63, x: 650, y: 400, shape: 'circle' },
+  { letter: 'I', name: 'Inflatable Pool', color: 0x3498db, x: 200, y: 200, shape: 'circle' },
+  { letter: 'J', name: 'Jellyfish', color: 0x9b59b6, x: 300, y: 400, shape: 'triangle' },
+  { letter: 'O', name: 'Old Olives', color: 0x556b2f, x: 650, y: 300, shape: 'circle' },
 ];
 
 export class BeachScene extends Phaser.Scene {
@@ -203,7 +204,10 @@ export class BeachScene extends Phaser.Scene {
     } else if (item.letter === 'O') {
       item.collect();
       store.hasOctopusPower = true;
-      this.showEffect(item.x, item.y, 'O! Ink Vanish unlocked (Q)');
+      this.showEffect(item.x, item.y, 'O! Oily olives! Ink Vanish (Q)');
+    } else if (item.letter === 'I') {
+      item.collect();
+      this.showEffect(item.x, item.y, 'I! Inflatable pool chaos!');
     }
   }
 

@@ -7,12 +7,20 @@ import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
 
 const STREET_ITEMS: ItemConfig[] = [
-  { letter: 'A', name: 'Avocado', color: 0x2ecc71, x: 150, y: 200, shape: 'circle' },
-  { letter: 'B', name: 'BBQ', color: 0xe74c3c, x: 350, y: 170, shape: 'rect' },
-  { letter: 'D', name: 'Diaper', color: 0x95a5a6, x: 550, y: 250, shape: 'rect' },
-  { letter: 'G', name: 'Glue', color: 0xf39c12, x: 200, y: 400, shape: 'rect' },
+  { letter: 'A', name: 'Avocado Stone', color: 0x2ecc71, x: 150, y: 100, shape: 'circle' },
+  { letter: 'B', name: 'BBQ Grill', color: 0xe74c3c, x: 350, y: 170, shape: 'rect' },
+  { letter: 'C', name: 'Couch', color: 0x8d6e63, x: 500, y: 100, shape: 'rect' },
+  { letter: 'D', name: 'Dirty Diaper', color: 0x95a5a6, x: 650, y: 140, shape: 'rect' },
+  { letter: 'E', name: 'Extension Cord', color: 0xf1c40f, x: 300, y: 250, shape: 'rect' },
+  { letter: 'F', name: 'Fish Head', color: 0xe67e22, x: 150, y: 200, shape: 'triangle' },
+  { letter: 'G', name: 'Glue Stick', color: 0xf39c12, x: 200, y: 400, shape: 'rect' },
+  { letter: 'H', name: 'Half-eaten Hotdog', color: 0xd4a017, x: 100, y: 250, shape: 'rect' },
+  { letter: 'K', name: 'Ketchup Bottle', color: 0xc0392b, x: 450, y: 450, shape: 'circle' },
   { letter: 'R', name: 'Rat Poison', color: 0x8e44ad, x: 600, y: 400, shape: 'triangle' },
-  { letter: 'S', name: 'Squeaky Toy', color: 0xe91e63, x: 400, y: 350, shape: 'circle' },
+  { letter: 'S', name: 'Slug', color: 0x7d8c6e, x: 350, y: 380, shape: 'circle' },
+  { letter: 'T', name: 'Traffic Cone', color: 0xff6600, x: 500, y: 380, shape: 'triangle' },
+  { letter: 'W', name: 'Wet Sock', color: 0x5dade2, x: 150, y: 500, shape: 'rect' },
+  { letter: 'Z', name: 'Zombie Possum', color: 0x616a6b, x: 680, y: 480, shape: 'circle' },
 ];
 
 export class StreetScene extends Phaser.Scene {
@@ -368,15 +376,30 @@ export class StreetScene extends Phaser.Scene {
 
     switch (item.letter) {
       case 'A':
-        this.showCollectEffect(item.x, item.y, 'A collected!');
+        this.showCollectEffect(item.x, item.y, 'A! Crunchy avocado stone!');
+        break;
+      case 'C':
+        this.showCollectEffect(item.x, item.y, 'C! Ate the couch!');
         break;
       case 'D':
         this.player.activateStink();
-        this.showCollectEffect(item.x, item.y, 'D collected! Stinky...');
+        this.showCollectEffect(item.x, item.y, 'D! Stinky diaper...');
+        break;
+      case 'E':
+        this.showCollectEffect(item.x, item.y, 'E! Zap! Sparky!');
+        break;
+      case 'F':
+        this.showCollectEffect(item.x, item.y, 'F! Fishy head gulp!');
         break;
       case 'G':
         store.stickyPawsUntil = Date.now() + 12000;
         this.showCollectEffect(item.x, item.y, 'G! Sticky Paws 12s');
+        break;
+      case 'H':
+        this.showCollectEffect(item.x, item.y, 'H! Gutter hotdog!');
+        break;
+      case 'K':
+        this.showCollectEffect(item.x, item.y, 'K! Ketchup explosion!');
         break;
       case 'R':
         store.ratKingUntil = Date.now() + 15000;
@@ -385,7 +408,19 @@ export class StreetScene extends Phaser.Scene {
         break;
       case 'S':
         store.squeakBarkUntil = Date.now() + 15000;
-        this.showCollectEffect(item.x, item.y, 'S! Squeak Bark 15s');
+        this.showCollectEffect(item.x, item.y, 'S! Slug slime 15s');
+        break;
+      case 'T':
+        this.showCollectEffect(item.x, item.y, 'T! Cone of shame!');
+        break;
+      case 'W':
+        this.showCollectEffect(item.x, item.y, 'W! Squelchy sock!');
+        break;
+      case 'Z':
+        this.showCollectEffect(item.x, item.y, 'Z! Zombie possum!');
+        break;
+      default:
+        this.showCollectEffect(item.x, item.y, `${item.letter} collected!`);
         break;
     }
   }
