@@ -1,0 +1,410 @@
+Language preferences
+
+Interact with me (Replit Agent) in: English
+
+Game UI text in: English
+
+1) Project basics
+
+Project name: Astro Eats the Alphabet
+
+Type: Web game (2D top-down)
+
+Tech: Phaser 3 + Vite (preferred). If Vite setup is problematic, use Parcel, but still Phaser 3.
+
+Goal: A first-cut playable prototype (vertical slice) focusing on gameplay loop + scene transitions + state persistence, using simple placeholder visuals (colored rectangles, circles, icons, text).
+
+2) Definition of “done” (acceptance tests)
+
+Implement so it’s playable in Replit web preview and the following are possible:
+
+Start in Street, collect A and B (B requires 3 bites).
+
+Eat S → after its effect ends, Astro becomes MOUTH FULL and cannot eat letters until visiting Vet.
+
+Trigger Vet by either car hit or Mouth Full, collect V in Vet.
+
+Enter School from Street, avoid patrol vision cones, collect P (pencil case). Pick up Ruler tool (Extended Reach 15s).
+
+Go to Beach, test J vomit removing 2 random collected letters unless Lightning active.
+
+Collect O, use invisibility with Q, show cooldown.
+
+Eat R to summon rats to fetch at least one uneaten item and deliver it to Astro’s feet.
+
+If anything is too heavy, stub it, but keep all transitions + core loop functioning.
+
+3) Controls
+
+Move: WASD / Arrow keys
+
+SHIFT (hold): Sniff Mode
+
+E: interact/eat (contextual prompt when near)
+
+SPACE: bark (plays sound / text + small pushback on nearby NPCs)
+
+Q: use Ink Vanish (only after O) – invisibility 6s, cooldown 25s
+
+4) Core game systems (must implement)
+4.1 Global persistent state (store)
+
+Create a simple global store module used by all scenes:
+
+collectedLetters: Set<string> (A–Z)
+
+statuses: timers and flags
+
+stickyPawsUntil
+
+ratKingUntil
+
+squeakBarkUntil
+
+mouthFull boolean
+
+extendedReachUntil
+
+lightningUntil
+
+invisibleUntil
+
+invisibilityCooldownUntil
+
+flags: e.g. hasOctopusPower (O collected) etc.
+
+sceneReturnSpawns: optional
+
+Persist across scene switches in-memory (no need for localStorage for first cut, but OK if easy).
+
+4.2 HUD / UI overlay
+
+Implement a HUD that remains visible across scenes (either a dedicated HUD scene on top, or each scene draws HUD consistently):
+
+Collected letters panel (shows obtained letters in a grid/row).
+
+Status list with timers:
+
+Sticky Paws (G)
+
+Rat King (R)
+
+Squeak Bark (S)
+
+Mouth Full (visit Vet)
+
+Lightning
+
+Ink Vanish (active + cooldown)
+
+Extended Reach
+
+Prompt text when near interactables: “Press E to eat ____”
+
+Optional: Suspicion meter (kids bump) cosmetic.
+
+4.3 Sniff Mode (SHIFT hold)
+
+While held:
+
+Slightly dim background (simple overlay rectangle alpha).
+
+Show arrow pointing toward nearest uneaten letter/item in current scene.
+
+If near a Street cat while sniffing, cat can distract:
+
+For 3s, arrow points in random direction
+
+Display “Distracted by cat!”
+
+4.4 Interactions & eating
+
+Items have a circle/rect “interact radius”.
+
+Press E to eat/collect if allowed.
+
+If Mouth Full OR invisible: prevent eating and show a short message.
+
+B (BBQ): requires 3 bites. Each E increments bite counter; show “Bites: 1/3” etc; on 3rd bite, collect letter B.
+
+5) Letters/items and mechanics (implement these specifically)
+Street scene items
+
+A: Avocado stone — simple eat, adds to collected.
+
+B: BBQ — 3 bites.
+
+D: Dirty diaper — eat, add “stink” particles for 6s (cosmetic).
+
+G: Glue stick — eat grants Sticky Paws 12s:
+
+Implement as collision toggle: Astro can pass through objects tagged lowObstacle while active (School + Street).
+
+R: Rat poison — eat grants Rat King Mode 15s:
+
+Spawn 3–5 rats.
+
+Each rat picks a random uneaten item/letter in current scene, moves toward it, “grabs” it, then returns to Astro.
+
+When rat reaches Astro, it drops the item at Astro’s feet (now collectible).
+
+No A* required: simple steering velocity toward target.
+
+S: Squeaky donut toy — eat activates Squeak Bark 15s:
+
+While active, pressing SPACE emits “squeak burst” that stuns nearby NPCs for 2s.
+
+When Squeak Bark ends: set mouthFull = true and block eating letters until Vet removes it.
+
+Show HUD “Mouth Full: visit Vet”.
+
+Beach items
+
+J: Jellyfish — hazard letter:
+
+If eaten without Lightning, trigger Vomit:
+
+Randomly remove 2 letters from collected set (if fewer than 2, remove whatever exists).
+
+Respawn those removed items back into Street at random spawn points (new positions).
+
+If eaten with Lightning, no vomit; instead show “Laser Vision!” cosmetic text for a moment.
+
+O: Octopus — eat grants Ink Vanish ability:
+
+Press Q to become invisible for 6s (NPCs ignore Astro).
+
+While invisible: Astro cannot eat items.
+
+Cooldown: 25s after use. Show cooldown timer in HUD.
+
+Lightning Spot zone:
+
+Stepping into it grants Lightning Power 20s.
+
+While active, J is safe.
+
+School items
+
+P: Pencil case — collectible letter.
+
+Ruler tool (not a letter):
+
+Pickup grants Extended Reach 15s:
+
+Increases interact radius for E (e.g., +50%).
+
+Vet items/logic
+
+V: Vet ID badge — collectible letter in Vet.
+
+If Astro arrives with Mouth Full:
+
+Auto 1–2s “extraction” sequence: text “Toy removed!”
+
+Clear Mouth Full and restore eating.
+
+6) Scenes (minimum 4, plus optional escape corridor)
+
+Create separate files per scene.
+
+6.1 Street (Main Hub)
+
+Top-down roaming sandbox with:
+
+Low obstacles (tagged lowObstacle)
+
+1–2 solid walls/blocks
+
+Cars moving on a loop across a road:
+
+If Astro hit: trigger Vet route (cartoon flash, no damage) → switch to Vet scene.
+
+NPCs:
+
+Cats wander; can cause sniff distraction as described.
+
+Kids wander in a small cluster; bump increases suspicion meter slightly (cosmetic).
+
+Entrances:
+
+Trigger zone to enter School (near gate).
+
+Trigger zone to enter Beach.
+
+Trigger zone to enter Vet optional (but Vet must be reachable by car hit or Mouth Full).
+
+Place A, B, D, G, R, S in Street with simple shapes + labels.
+
+6.2 School Interior (Stealth-ish)
+
+Simple room layout with obstacles and at least one alternate route that benefits from Sticky Paws passing lowObstacle.
+
+NPC patrols:
+
+Teacher and Janitor on waypoint paths.
+
+Cone-of-vision detection: simple check (distance + facing direction dot product).
+
+If detected: show “Caught!” and eject Astro to Street near school gate.
+
+Place P pencil case and Ruler tool.
+
+6.3 Vet Interior
+
+On enter:
+
+If mouthFull, run extraction text animation and clear it.
+
+Place V at a desk; press E to collect.
+
+Exit zone returns to Street.
+
+6.4 Beach
+
+Has J jellyfish, O octopus behind a rock, and Lightning Spot zone.
+
+Jellyfish vomit logic affects global inventory and respawns removed items in Street.
+
+Optional: Ranger Escape Corridor (stub OK)
+
+Implement Dog Ranger as a stub if needed:
+
+5% chance per minute to spawn on Street.
+
+If close, chase Astro.
+
+If catch: either
+
+(Preferred) send to simple corridor escape scene with exit,
+
+or (Allowed stub) respawn Astro at Street start.
+
+7) NPC behavior (lightweight)
+
+Base NPC class with:
+
+wander (random direction changes)
+
+stun state (timer, stops movement)
+
+Bark:
+
+SPACE produces small pushback on nearby NPCs (physics velocity impulse) and plays a “BARK!” text pop.
+
+8) Implementation details / structure requirements
+Folder structure (suggested)
+
+src/
+
+main.ts
+
+game/
+
+config.ts
+
+store.ts
+
+utils/
+
+math.ts (helpers)
+
+ui.ts
+
+entities/
+
+Player.ts
+
+NPC.ts
+
+Rat.ts
+
+Item.ts
+
+scenes/
+
+StreetScene.ts
+
+SchoolScene.ts
+
+VetScene.ts
+
+BeachScene.ts
+
+HudScene.ts (recommended)
+
+EscapeScene.ts (optional)
+
+Use Arcade Physics.
+
+Keep assets as primitives: rectangles/circles/text. No external art needed.
+
+Add clear comments.
+
+Game loop rules
+
+Items exist per scene; store whether collected in global store.
+
+When re-entering a scene, do not spawn already-collected letters (unless vomit respawned them).
+
+Provide “spawn points” in Street to respawn vomited letters.
+
+Rats pathing
+
+Simple: each rat has state = seekItem | returnToPlayer.
+
+Seek: velocity toward target item position.
+
+Return: velocity toward player.
+
+On return: place item at player feet and mark it “delivered” so player can E to collect.
+
+9) README (must include)
+
+Create README.md with:
+
+What the game is
+
+Controls
+
+How to run in Replit:
+
+npm install
+
+npm run dev
+
+Notes about systems implemented and known stubs.
+
+10) Replit compatibility
+
+Ensure Replit web preview works (Vite dev server).
+
+Provide .replit run command if needed.
+
+Avoid requiring any native binaries.
+
+11) Build order (Agent should follow)
+
+Scaffold Vite + Phaser 3 project
+
+Create store + HUD
+
+Implement Player movement + interact system
+
+Implement Street with items A/B/D/G/R/S + cars + basic NPCs
+
+Implement scene transitions (School, Vet, Beach)
+
+Implement School stealth + P + Ruler
+
+Implement Vet extraction + V
+
+Implement Beach (J + Lightning + O + Q invis + cooldown)
+
+Implement vomit logic with Street respawns
+
+Implement rats fetching loop
+
+Final polish + README
+
+If anything becomes too big, keep it simple but do not cut the acceptance tests—stub visuals and AI before cutting mechanics.
