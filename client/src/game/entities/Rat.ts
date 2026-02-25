@@ -29,13 +29,19 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
     this.state = 'seekItem';
   }
 
+  private safeSetVelocity(vx: number, vy: number) {
+    if (this.body) {
+      this.setVelocity(vx, vy);
+    }
+  }
+
   update() {
     this.graphics.clear();
 
     if (this.state === 'seekItem' && this.targetItem) {
       if (this.targetItem.collected) {
         this.state = 'idle';
-        this.setVelocity(0, 0);
+        this.safeSetVelocity(0, 0);
         return;
       }
 
@@ -45,7 +51,7 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
         this.state = 'returnToPlayer';
       } else {
         const angle = Phaser.Math.Angle.Between(this.x, this.y, this.targetItem.x, this.targetItem.y);
-        this.setVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
+        this.safeSetVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
       }
     } else if (this.state === 'returnToPlayer' && this.playerRef && this.carriedItem) {
       const dist = Phaser.Math.Distance.Between(this.x, this.y, this.playerRef.x, this.playerRef.y);
@@ -53,14 +59,14 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
         this.carriedItem.setItemPosition(this.playerRef.x + Phaser.Math.Between(-20, 20), this.playerRef.y + Phaser.Math.Between(10, 30));
         this.carriedItem.delivered = true;
         this.state = 'idle';
-        this.setVelocity(0, 0);
+        this.safeSetVelocity(0, 0);
         this.carriedItem = null;
       } else {
         const angle = Phaser.Math.Angle.Between(this.x, this.y, this.playerRef.x, this.playerRef.y);
-        this.setVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
+        this.safeSetVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
       }
     } else {
-      this.setVelocity(0, 0);
+      this.safeSetVelocity(0, 0);
     }
 
     this.graphics.fillStyle(0x8B8B83, 1);
