@@ -14,7 +14,7 @@ export class BeachScene extends Phaser.Scene {
   private items: Item[] = [];
   private sceneGraphics!: Phaser.GameObjects.Graphics;
   private hud!: HudScene;
-  private lightningZone!: Phaser.Physics.Arcade.Sprite;
+  private lightningZone!: Phaser.GameObjects.Zone;
   private lightningGraphics!: Phaser.GameObjects.Graphics;
   private transitioning: boolean = false;
 
@@ -50,10 +50,8 @@ export class BeachScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(2);
 
     this.lightningGraphics = this.add.graphics().setDepth(1);
-    this.lightningZone = this.physics.add.sprite(500, 180, '');
-    this.lightningZone.setSize(60, 60);
-    this.lightningZone.setVisible(false);
-    this.lightningZone.setImmovable(true);
+    this.lightningZone = this.add.zone(500, 180, 60, 60);
+    this.physics.add.existing(this.lightningZone, true);
 
     this.physics.add.overlap(this.player, this.lightningZone, () => {
       if (!isStatusActive(store.lightningUntil)) {
@@ -62,10 +60,8 @@ export class BeachScene extends Phaser.Scene {
       }
     });
 
-    const exitZone = this.physics.add.sprite(50, 550, '');
-    exitZone.setSize(60, 40);
-    exitZone.setVisible(false);
-    exitZone.setImmovable(true);
+    const exitZone = this.add.zone(50, 550, 70, 50);
+    this.physics.add.existing(exitZone, true);
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;

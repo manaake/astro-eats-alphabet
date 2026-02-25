@@ -25,7 +25,7 @@ export class StreetScene extends Phaser.Scene {
   private lowObstacleCollider: Phaser.Physics.Arcade.Collider | null = null;
   private cars: Phaser.GameObjects.Graphics[] = [];
   private carPositions: { x: number; y: number; speed: number; dir: number }[] = [];
-  private carBodies: Phaser.Physics.Arcade.Sprite[] = [];
+  private carBodies: Phaser.GameObjects.Zone[] = [];
   private sceneGraphics!: Phaser.GameObjects.Graphics;
   private hud!: HudScene;
   private bbqBiteText: Phaser.GameObjects.Text | null = null;
@@ -204,10 +204,9 @@ export class StreetScene extends Phaser.Scene {
       const g = this.add.graphics().setDepth(2);
       this.cars.push(g);
 
-      const body = this.physics.add.sprite(car.x, car.y, '');
-      body.setSize(50, 20);
-      body.setVisible(false);
-      body.setImmovable(true);
+      const body = this.add.zone(car.x, car.y, 50, 20);
+      this.physics.add.existing(body, false);
+      (body.body as Phaser.Physics.Arcade.Body).setImmovable(true);
       this.carBodies.push(body);
 
       this.physics.add.overlap(this.player, body, () => {
@@ -233,10 +232,8 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private setupTriggerZones() {
-    const schoolZone = this.physics.add.sprite(50, 500, '');
-    schoolZone.setSize(60, 40);
-    schoolZone.setVisible(false);
-    schoolZone.setImmovable(true);
+    const schoolZone = this.add.zone(50, 500, 70, 50);
+    this.physics.add.existing(schoolZone, true);
     this.physics.add.overlap(this.player, schoolZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
@@ -244,10 +241,8 @@ export class StreetScene extends Phaser.Scene {
       this.scene.start('SchoolScene');
     });
 
-    const beachZone = this.physics.add.sprite(750, 500, '');
-    beachZone.setSize(60, 40);
-    beachZone.setVisible(false);
-    beachZone.setImmovable(true);
+    const beachZone = this.add.zone(750, 500, 70, 50);
+    this.physics.add.existing(beachZone, true);
     this.physics.add.overlap(this.player, beachZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
@@ -255,10 +250,8 @@ export class StreetScene extends Phaser.Scene {
       this.scene.start('BeachScene');
     });
 
-    const vetZone = this.physics.add.sprite(750, 100, '');
-    vetZone.setSize(60, 40);
-    vetZone.setVisible(false);
-    vetZone.setImmovable(true);
+    const vetZone = this.add.zone(750, 100, 70, 50);
+    this.physics.add.existing(vetZone, true);
     this.physics.add.overlap(this.player, vetZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;

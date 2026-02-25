@@ -40,10 +40,8 @@ export class VetScene extends Phaser.Scene {
     if (store.collectedLetters.has('V')) v.collected = true;
     this.items.push(v);
 
-    const exitZone = this.physics.add.sprite(400, 560, '');
-    exitZone.setSize(80, 40);
-    exitZone.setVisible(false);
-    exitZone.setImmovable(true);
+    const exitZone = this.add.zone(400, 560, 90, 50);
+    this.physics.add.existing(exitZone, true);
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;

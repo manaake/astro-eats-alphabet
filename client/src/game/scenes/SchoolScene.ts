@@ -92,10 +92,8 @@ export class SchoolScene extends Phaser.Scene {
       this.physics.add.collider(npc, this.walls);
     }
 
-    const exitZone = this.physics.add.sprite(50, 550, '');
-    exitZone.setSize(60, 40);
-    exitZone.setVisible(false);
-    exitZone.setImmovable(true);
+    const exitZone = this.add.zone(50, 550, 70, 50);
+    this.physics.add.existing(exitZone, true);
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
