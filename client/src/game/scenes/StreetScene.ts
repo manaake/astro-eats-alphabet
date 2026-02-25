@@ -302,6 +302,9 @@ export class StreetScene extends Phaser.Scene {
     this.updateLowObstacleCollisions();
     this.player.update();
 
+    const b = this.player.body as Phaser.Physics.Arcade.Body;
+    console.log('pos', this.player.x, this.player.y, 'body', b.x, b.y, 'vel', b.velocity.x, b.velocity.y);
+
     for (const npc of this.npcs) {
       npc.update(time, delta);
     }
