@@ -69,6 +69,7 @@ export class StreetScene extends Phaser.Scene {
     this.walls = this.physics.add.staticGroup();
     this.addWall(100, 140, 60, 60, 0x5d6d7e);
     this.addWall(700, 500, 80, 40, 0x5d6d7e);
+    this.addCornerBlockers();
 
     this.lowObstacles = this.physics.add.staticGroup();
     this.addLowObstacle(300, 300, 40, 20);
@@ -155,6 +156,23 @@ export class StreetScene extends Phaser.Scene {
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5).setDepth(2);
+  }
+
+  private addCornerBlockers() {
+    const sz = 30;
+    const corners = [
+      { x: sz / 2, y: 52 + sz / 2 },
+      { x: 800 - sz / 2, y: 52 + sz / 2 },
+      { x: sz / 2, y: 600 - sz / 2 },
+      { x: 800 - sz / 2, y: 600 - sz / 2 },
+    ];
+    for (const c of corners) {
+      const blocker = this.physics.add.staticSprite(c.x, c.y, '');
+      (blocker.body as Phaser.Physics.Arcade.StaticBody).setCircle(sz / 2);
+      blocker.setVisible(false);
+      blocker.refreshBody();
+      this.walls!.add(blocker);
+    }
   }
 
   private addWall(x: number, y: number, w: number, h: number, color: number) {
