@@ -29,9 +29,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setDisplaySize(PLAYER_SIZE * 2, PLAYER_SIZE * 2);
     this.setVisible(false);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(PLAYER_SIZE);
+    body.setCircle(PLAYER_SIZE - 2);
+    body.setOffset(2, 2);
     body.setCollideWorldBounds(true);
-    body.setBounce(0.1, 0.1);
+    body.setBounce(0.2, 0.2);
+    body.setMaxVelocity(PLAYER_SPEED, PLAYER_SPEED);
 
     this.playerGraphics = scene.add.graphics();
     this.nameText = scene.add.text(x, y - 24, 'ASTRO', {
@@ -81,7 +83,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       vy *= 0.707;
     }
 
-    this.setVelocity(vx, vy);
+    if (this.body) {
+      (this.body as Phaser.Physics.Arcade.Body).setVelocity(vx, vy);
+    }
     this.isSniffing = this.shiftKey.isDown;
 
     const isInvisible = isStatusActive(store.invisibleUntil);

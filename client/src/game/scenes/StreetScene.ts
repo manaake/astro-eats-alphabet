@@ -67,7 +67,7 @@ export class StreetScene extends Phaser.Scene {
     this.player = new Player(this, 400, 400);
 
     this.walls = this.physics.add.staticGroup();
-    this.addWall(100, 120, 60, 60, 0x5d6d7e);
+    this.addWall(100, 140, 60, 60, 0x5d6d7e);
     this.addWall(700, 500, 80, 40, 0x5d6d7e);
 
     this.lowObstacles = this.physics.add.staticGroup();
