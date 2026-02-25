@@ -27,9 +27,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setDisplaySize(PLAYER_SIZE * 2, PLAYER_SIZE * 2);
-    this.setSize(PLAYER_SIZE * 2, PLAYER_SIZE * 2);
-    this.setCollideWorldBounds(true);
     this.setVisible(false);
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.setCircle(PLAYER_SIZE);
+    body.setCollideWorldBounds(true);
+    body.setBounce(0.1, 0.1);
 
     this.playerGraphics = scene.add.graphics();
     this.nameText = scene.add.text(x, y - 24, 'ASTRO', {
