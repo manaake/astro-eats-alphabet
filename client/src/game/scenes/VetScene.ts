@@ -3,6 +3,7 @@ import { Player } from '../entities/Player';
 import { Item, ItemConfig } from '../entities/Item';
 import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
+import { WORLD_W, WORLD_H } from '../constants';
 
 const VET_ITEM: ItemConfig = {
   letter: 'V', name: 'Vet Badge', color: 0xe74c3c, x: 500, y: 250, shape: 'rect',
@@ -21,7 +22,7 @@ export class VetScene extends Phaser.Scene {
   }
 
   create() {
-    this.physics.world.setBounds(0, 52, 800, 548);
+    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
     this.extractionDone = false;
     this.transitioning = false;
 
@@ -61,7 +62,7 @@ export class VetScene extends Phaser.Scene {
     this.sceneGraphics.clear();
 
     this.sceneGraphics.fillStyle(0xecf0f1, 1);
-    this.sceneGraphics.fillRect(0, 52, 800, 548);
+    this.sceneGraphics.fillRect(0, 0, WORLD_W, WORLD_H);
 
     this.sceneGraphics.fillStyle(0xbdc3c7, 0.5);
     for (let x = 0; x < 800; x += 60) {
@@ -95,10 +96,10 @@ export class VetScene extends Phaser.Scene {
     const sz = 30;
     const blockers = this.physics.add.staticGroup();
     const corners = [
-      { x: sz / 2, y: 52 + sz / 2 },
-      { x: 800 - sz / 2, y: 52 + sz / 2 },
-      { x: sz / 2, y: 600 - sz / 2 },
-      { x: 800 - sz / 2, y: 600 - sz / 2 },
+      { x: sz / 2, y: sz / 2 },
+      { x: WORLD_W - sz / 2, y: sz / 2 },
+      { x: sz / 2, y: WORLD_H - sz / 2 },
+      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
     ];
     for (const c of corners) {
       const blocker = this.physics.add.staticSprite(c.x, c.y, '');

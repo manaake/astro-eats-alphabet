@@ -4,6 +4,7 @@ import { Item, ItemConfig } from '../entities/Item';
 import { NPC } from '../entities/NPC';
 import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
+import { WORLD_W, WORLD_H } from '../constants';
 
 const SCHOOL_ITEMS: ItemConfig[] = [
   { letter: 'L', name: 'Litter Box', color: 0xb5651d, x: 350, y: 150, shape: 'rect' },
@@ -37,7 +38,7 @@ export class SchoolScene extends Phaser.Scene {
   }
 
   create() {
-    this.physics.world.setBounds(0, 52, 800, 548);
+    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
     this.transitioning = false;
 
     this.hud = this.scene.get('HudScene') as HudScene;
@@ -115,7 +116,7 @@ export class SchoolScene extends Phaser.Scene {
   private drawEnvironment() {
     this.sceneGraphics.clear();
     this.sceneGraphics.fillStyle(0x2c3e50, 1);
-    this.sceneGraphics.fillRect(0, 52, 800, 548);
+    this.sceneGraphics.fillRect(0, 0, WORLD_W, WORLD_H);
 
     this.sceneGraphics.fillStyle(0x34495e, 0.5);
     for (let x = 0; x < 800; x += 80) {
@@ -144,10 +145,10 @@ export class SchoolScene extends Phaser.Scene {
   private addCornerBlockers() {
     const sz = 30;
     const corners = [
-      { x: sz / 2, y: 52 + sz / 2 },
-      { x: 800 - sz / 2, y: 52 + sz / 2 },
-      { x: sz / 2, y: 600 - sz / 2 },
-      { x: 800 - sz / 2, y: 600 - sz / 2 },
+      { x: sz / 2, y: sz / 2 },
+      { x: WORLD_W - sz / 2, y: sz / 2 },
+      { x: sz / 2, y: WORLD_H - sz / 2 },
+      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
     ];
     for (const c of corners) {
       const blocker = this.physics.add.staticSprite(c.x, c.y, '');

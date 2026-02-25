@@ -3,6 +3,7 @@ import { Player } from '../entities/Player';
 import { Item, ItemConfig } from '../entities/Item';
 import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
+import { WORLD_W, WORLD_H } from '../constants';
 
 const BEACH_ITEMS: ItemConfig[] = [
   { letter: 'I', name: 'Inflatable Pool', color: 0x3498db, x: 200, y: 200, shape: 'circle' },
@@ -24,7 +25,7 @@ export class BeachScene extends Phaser.Scene {
   }
 
   create() {
-    this.physics.world.setBounds(0, 52, 800, 548);
+    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
     this.transitioning = false;
 
     this.hud = this.scene.get('HudScene') as HudScene;
@@ -78,7 +79,7 @@ export class BeachScene extends Phaser.Scene {
     this.sceneGraphics.clear();
 
     this.sceneGraphics.fillStyle(0xf5deb3, 1);
-    this.sceneGraphics.fillRect(0, 52, 800, 300);
+    this.sceneGraphics.fillRect(0, 0, WORLD_W, 300);
 
     this.sceneGraphics.fillStyle(0x3498db, 1);
     this.sceneGraphics.fillRect(0, 352, 800, 248);
@@ -104,10 +105,10 @@ export class BeachScene extends Phaser.Scene {
     const sz = 30;
     const blockers = this.physics.add.staticGroup();
     const corners = [
-      { x: sz / 2, y: 52 + sz / 2 },
-      { x: 800 - sz / 2, y: 52 + sz / 2 },
-      { x: sz / 2, y: 600 - sz / 2 },
-      { x: 800 - sz / 2, y: 600 - sz / 2 },
+      { x: sz / 2, y: sz / 2 },
+      { x: WORLD_W - sz / 2, y: sz / 2 },
+      { x: sz / 2, y: WORLD_H - sz / 2 },
+      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
     ];
     for (const c of corners) {
       const blocker = this.physics.add.staticSprite(c.x, c.y, '');

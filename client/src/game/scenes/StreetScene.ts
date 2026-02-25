@@ -5,6 +5,7 @@ import { NPC } from '../entities/NPC';
 import { Rat } from '../entities/Rat';
 import { getStore, isStatusActive } from '../store';
 import { HudScene } from './HudScene';
+import { WORLD_W, WORLD_H } from '../constants';
 
 const STREET_ITEMS: ItemConfig[] = [
   { letter: 'A', name: 'Avocado Stone', color: 0x2ecc71, x: 150, y: 100, shape: 'circle' },
@@ -46,7 +47,7 @@ export class StreetScene extends Phaser.Scene {
   }
 
   create() {
-    this.physics.world.setBounds(0, 52, 800, 548);
+    this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
 
     if (!this.textures.exists('playerDot')) {
       const g = this.add.graphics();
@@ -128,7 +129,7 @@ export class StreetScene extends Phaser.Scene {
     this.sceneGraphics.clear();
 
     this.sceneGraphics.fillStyle(0x3a5f3a, 1);
-    this.sceneGraphics.fillRect(0, 52, 800, 548);
+    this.sceneGraphics.fillRect(0, 0, WORLD_W, WORLD_H);
 
     this.sceneGraphics.fillStyle(0x555555, 1);
     this.sceneGraphics.fillRect(0, 270, 800, 60);
@@ -169,10 +170,10 @@ export class StreetScene extends Phaser.Scene {
   private addCornerBlockers() {
     const sz = 30;
     const corners = [
-      { x: sz / 2, y: 52 + sz / 2 },
-      { x: 800 - sz / 2, y: 52 + sz / 2 },
-      { x: sz / 2, y: 600 - sz / 2 },
-      { x: 800 - sz / 2, y: 600 - sz / 2 },
+      { x: sz / 2, y: sz / 2 },
+      { x: WORLD_W - sz / 2, y: sz / 2 },
+      { x: sz / 2, y: WORLD_H - sz / 2 },
+      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
     ];
     for (const c of corners) {
       const blocker = this.physics.add.staticSprite(c.x, c.y, '');

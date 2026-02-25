@@ -4,9 +4,7 @@ import { SchoolScene } from './scenes/SchoolScene';
 import { VetScene } from './scenes/VetScene';
 import { BeachScene } from './scenes/BeachScene';
 import { HudScene } from './scenes/HudScene';
-
-export const GAME_WIDTH = 800;
-export const GAME_HEIGHT = 600;
+import { GAME_WIDTH, GAME_HEIGHT } from './constants';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
