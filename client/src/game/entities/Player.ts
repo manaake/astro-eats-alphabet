@@ -9,23 +9,48 @@ const EXTENDED_INTERACT_RADIUS = 75;
 const BARK_RADIUS = 80;
 const BARK_PUSHBACK = 200;
 
+const activeKeys = new Set<string>();
+
+function setupGlobalKeyTracking() {
+  if ((setupGlobalKeyTracking as any)._done) return;
+  (setupGlobalKeyTracking as any)._done = true;
+
+  window.addEventListener('keydown', (e) => {
+    activeKeys.add(e.code);
+  });
+  window.addEventListener('keyup', (e) => {
+    activeKeys.delete(e.code);
+  });
+  const clearAll = () => { activeKeys.clear(); };
+  window.addEventListener('blur', clearAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearAll();
+  });
+  window.addEventListener('mouseout', (e) => {
+    if (e.relatedTarget === null) clearAll();
+  });
+}
+
+function isKeyDown(code: string): boolean {
+  return activeKeys.has(code);
+}
+
 export class Player extends Phaser.Physics.Arcade.Sprite {
-  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
-  private wasd!: { W: Phaser.Input.Keyboard.Key; A: Phaser.Input.Keyboard.Key; S: Phaser.Input.Keyboard.Key; D: Phaser.Input.Keyboard.Key };
-  private eKey!: Phaser.Input.Keyboard.Key;
-  private qKey!: Phaser.Input.Keyboard.Key;
-  private spaceKey!: Phaser.Input.Keyboard.Key;
-  private shiftKey!: Phaser.Input.Keyboard.Key;
   private stinkEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private stinkUntil: number = 0;
   private playerGraphics!: Phaser.GameObjects.Graphics;
   private nameText!: Phaser.GameObjects.Text;
+  private lastE: boolean = false;
+  private lastQ: boolean = false;
+  private lastSpace: boolean = false;
   isSniffing: boolean = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, 'playerDot');
     scene.add.existing(this);
     scene.physics.add.existing(this);
+
+    setupGlobalKeyTracking();
 
     this.setDepth(10);
     this.setDisplaySize(PLAYER_SIZE * 2, PLAYER_SIZE * 2);
@@ -47,31 +72,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5).setDepth(11);
-
-    if (scene.input.keyboard) {
-      this.cursors = scene.input.keyboard.createCursorKeys();
-      this.wasd = {
-        W: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-        A: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-        S: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-        D: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
-      };
-      this.eKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
-      this.qKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Q);
-      this.spaceKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-      this.shiftKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
-
-      const resetKeys = () => {
-        if (scene.input.keyboard) {
-          scene.input.keyboard.resetKeys();
-        }
-      };
-      window.addEventListener('blur', resetKeys);
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) resetKeys();
-      });
-      scene.game.canvas.addEventListener('mouseout', resetKeys);
-    }
   }
 
   getInteractRadius(): number {
@@ -87,11 +87,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     let vx = 0;
     let vy = 0;
 
-    if (this.cursors.left.isDown || this.wasd.A.isDown) vx = -PLAYER_SPEED;
-    else if (this.cursors.right.isDown || this.wasd.D.isDown) vx = PLAYER_SPEED;
+    const left = isKeyDown('ArrowLeft') || isKeyDown('KeyA');
+    const right = isKeyDown('ArrowRight') || isKeyDown('KeyD');
+    const up = isKeyDown('ArrowUp') || isKeyDown('KeyW');
+    const down = isKeyDown('ArrowDown') || isKeyDown('KeyS');
 
-    if (this.cursors.up.isDown || this.wasd.W.isDown) vy = -PLAYER_SPEED;
-    else if (this.cursors.down.isDown || this.wasd.S.isDown) vy = PLAYER_SPEED;
+    if (left) vx = -PLAYER_SPEED;
+    else if (right) vx = PLAYER_SPEED;
+
+    if (up) vy = -PLAYER_SPEED;
+    else if (down) vy = PLAYER_SPEED;
 
     if (vx !== 0 && vy !== 0) {
       vx *= 0.707;
@@ -101,29 +106,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.body) {
       const body = this.body as Phaser.Physics.Arcade.Body;
       body.setVelocity(vx, vy);
-
-      const margin = PLAYER_SIZE + 5;
-      const nudge = PLAYER_SPEED;
-      const nearLeft = this.x < margin;
-      const nearRight = this.x > WORLD_W - margin;
-      const nearTop = this.y < margin;
-      const nearBottom = this.y > WORLD_H - margin;
-
-      if (nearLeft && nearTop) {
-        if (vx === 0 && vy === 0) { body.setVelocity(nudge, nudge); }
-        else if (vx <= 0 && vy <= 0) { body.setVelocity(Math.max(vx, nudge), Math.max(vy, nudge)); }
-      } else if (nearRight && nearTop) {
-        if (vx === 0 && vy === 0) { body.setVelocity(-nudge, nudge); }
-        else if (vx >= 0 && vy <= 0) { body.setVelocity(Math.min(vx, -nudge), Math.max(vy, nudge)); }
-      } else if (nearLeft && nearBottom) {
-        if (vx === 0 && vy === 0) { body.setVelocity(nudge, -nudge); }
-        else if (vx <= 0 && vy >= 0) { body.setVelocity(Math.max(vx, nudge), Math.min(vy, -nudge)); }
-      } else if (nearRight && nearBottom) {
-        if (vx === 0 && vy === 0) { body.setVelocity(-nudge, -nudge); }
-        else if (vx >= 0 && vy >= 0) { body.setVelocity(Math.min(vx, -nudge), Math.min(vy, -nudge)); }
-      }
     }
-    this.isSniffing = this.shiftKey.isDown;
+
+    this.isSniffing = isKeyDown('ShiftLeft') || isKeyDown('ShiftRight');
 
     const isInvisible = isStatusActive(store.invisibleUntil);
     const alpha = isInvisible ? 0.3 : 1;
@@ -156,15 +141,24 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   isEPressed(): boolean {
-    return Phaser.Input.Keyboard.JustDown(this.eKey);
+    const cur = isKeyDown('KeyE');
+    const just = cur && !this.lastE;
+    this.lastE = cur;
+    return just;
   }
 
   isQPressed(): boolean {
-    return Phaser.Input.Keyboard.JustDown(this.qKey);
+    const cur = isKeyDown('KeyQ');
+    const just = cur && !this.lastQ;
+    this.lastQ = cur;
+    return just;
   }
 
   isSpacePressed(): boolean {
-    return Phaser.Input.Keyboard.JustDown(this.spaceKey);
+    const cur = isKeyDown('Space');
+    const just = cur && !this.lastSpace;
+    this.lastSpace = cur;
+    return just;
   }
 
   activateStink(): void {
