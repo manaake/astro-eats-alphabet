@@ -36,8 +36,6 @@ export class BeachScene extends Phaser.Scene {
     this.drawEnvironment();
 
     this.player = new Player(this, 100, 400);
-    this.addCornerBlockers();
-
     const store = getStore();
     this.items = [];
     for (const cfg of BEACH_ITEMS) {
@@ -99,25 +97,6 @@ export class BeachScene extends Phaser.Scene {
       fontSize: '8px', fontFamily: 'monospace', color: '#f1c40f',
       stroke: '#000000', strokeThickness: 1,
     }).setOrigin(0.5).setDepth(2);
-  }
-
-  private addCornerBlockers() {
-    const sz = 30;
-    const blockers = this.physics.add.staticGroup();
-    const corners = [
-      { x: sz / 2, y: sz / 2 },
-      { x: WORLD_W - sz / 2, y: sz / 2 },
-      { x: sz / 2, y: WORLD_H - sz / 2 },
-      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
-    ];
-    for (const c of corners) {
-      const blocker = this.physics.add.staticSprite(c.x, c.y, '');
-      (blocker.body as Phaser.Physics.Arcade.StaticBody).setCircle(sz / 2);
-      blocker.setVisible(false);
-      blocker.refreshBody();
-      blockers.add(blocker);
-    }
-    this.physics.add.collider(this.player, blockers);
   }
 
   private drawZoneMarker(x: number, y: number, label: string, color: number) {

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { getStore, isStatusActive } from '../store';
+import { WORLD_W, WORLD_H } from '../constants';
 
 const PLAYER_SPEED = 160;
 const PLAYER_SIZE = 20;
@@ -34,7 +35,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.setCircle(PLAYER_SIZE - 2);
     body.setOffset(2, 2);
     body.setCollideWorldBounds(true);
-    body.setBounce(0.2, 0.2);
+    body.setBounce(0, 0);
     body.setMaxVelocity(PLAYER_SPEED, PLAYER_SPEED);
     body.setDrag(1000, 1000);
 
@@ -98,7 +99,29 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     if (this.body) {
-      (this.body as Phaser.Physics.Arcade.Body).setVelocity(vx, vy);
+      const body = this.body as Phaser.Physics.Arcade.Body;
+      body.setVelocity(vx, vy);
+
+      const margin = PLAYER_SIZE + 5;
+      const nudge = PLAYER_SPEED;
+      const nearLeft = this.x < margin;
+      const nearRight = this.x > WORLD_W - margin;
+      const nearTop = this.y < margin;
+      const nearBottom = this.y > WORLD_H - margin;
+
+      if (nearLeft && nearTop) {
+        if (vx === 0 && vy === 0) { body.setVelocity(nudge, nudge); }
+        else if (vx <= 0 && vy <= 0) { body.setVelocity(Math.max(vx, nudge), Math.max(vy, nudge)); }
+      } else if (nearRight && nearTop) {
+        if (vx === 0 && vy === 0) { body.setVelocity(-nudge, nudge); }
+        else if (vx >= 0 && vy <= 0) { body.setVelocity(Math.min(vx, -nudge), Math.max(vy, nudge)); }
+      } else if (nearLeft && nearBottom) {
+        if (vx === 0 && vy === 0) { body.setVelocity(nudge, -nudge); }
+        else if (vx <= 0 && vy >= 0) { body.setVelocity(Math.max(vx, nudge), Math.min(vy, -nudge)); }
+      } else if (nearRight && nearBottom) {
+        if (vx === 0 && vy === 0) { body.setVelocity(-nudge, -nudge); }
+        else if (vx >= 0 && vy >= 0) { body.setVelocity(Math.min(vx, -nudge), Math.min(vy, -nudge)); }
+      }
     }
     this.isSniffing = this.shiftKey.isDown;
 

@@ -78,8 +78,6 @@ export class StreetScene extends Phaser.Scene {
     this.walls = this.physics.add.staticGroup();
     this.addWall(100, 140, 60, 60, 0x5d6d7e);
     this.addWall(700, 500, 80, 40, 0x5d6d7e);
-    this.addCornerBlockers();
-
     this.lowObstacles = this.physics.add.staticGroup();
     this.addLowObstacle(300, 300, 40, 20);
     this.addLowObstacle(500, 450, 50, 20);
@@ -165,23 +163,6 @@ export class StreetScene extends Phaser.Scene {
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5).setDepth(2);
-  }
-
-  private addCornerBlockers() {
-    const sz = 30;
-    const corners = [
-      { x: sz / 2, y: sz / 2 },
-      { x: WORLD_W - sz / 2, y: sz / 2 },
-      { x: sz / 2, y: WORLD_H - sz / 2 },
-      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
-    ];
-    for (const c of corners) {
-      const blocker = this.physics.add.staticSprite(c.x, c.y, '');
-      (blocker.body as Phaser.Physics.Arcade.StaticBody).setCircle(sz / 2);
-      blocker.setVisible(false);
-      blocker.refreshBody();
-      this.walls!.add(blocker);
-    }
   }
 
   private addWall(x: number, y: number, w: number, h: number, color: number) {
@@ -301,9 +282,6 @@ export class StreetScene extends Phaser.Scene {
 
     this.updateLowObstacleCollisions();
     this.player.update();
-
-    const b = this.player.body as Phaser.Physics.Arcade.Body;
-    console.log('pos', this.player.x, this.player.y, 'body', b.x, b.y, 'vel', b.velocity.x, b.velocity.y);
 
     for (const npc of this.npcs) {
       npc.update(time, delta);

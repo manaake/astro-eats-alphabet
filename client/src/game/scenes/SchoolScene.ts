@@ -51,7 +51,6 @@ export class SchoolScene extends Phaser.Scene {
     this.player = new Player(this, 100, 500);
 
     this.walls = this.physics.add.staticGroup();
-    this.addCornerBlockers();
     this.addWall(400, 100, 600, 20, 0x5d6d7e);
     this.addWall(200, 250, 20, 300, 0x5d6d7e);
     this.addWall(500, 300, 200, 20, 0x5d6d7e);
@@ -140,23 +139,6 @@ export class SchoolScene extends Phaser.Scene {
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5).setDepth(2);
-  }
-
-  private addCornerBlockers() {
-    const sz = 30;
-    const corners = [
-      { x: sz / 2, y: sz / 2 },
-      { x: WORLD_W - sz / 2, y: sz / 2 },
-      { x: sz / 2, y: WORLD_H - sz / 2 },
-      { x: WORLD_W - sz / 2, y: WORLD_H - sz / 2 },
-    ];
-    for (const c of corners) {
-      const blocker = this.physics.add.staticSprite(c.x, c.y, '');
-      (blocker.body as Phaser.Physics.Arcade.StaticBody).setCircle(sz / 2);
-      blocker.setVisible(false);
-      blocker.refreshBody();
-      this.walls.add(blocker);
-    }
   }
 
   private addWall(x: number, y: number, w: number, h: number, color: number) {
