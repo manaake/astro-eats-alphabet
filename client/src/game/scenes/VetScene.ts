@@ -30,6 +30,12 @@ export class VetScene extends Phaser.Scene {
     this.hud.setSceneLabel('VET');
     this.scene.bringToTop('HudScene');
 
+    // Cure jellyfish sting on vet visit
+    const store2 = getStore();
+    if (store2.jEatenAt > 0) {
+      store2.jEatenAt = 0;
+    }
+
     this.sceneGraphics = this.add.graphics().setDepth(0);
     this.drawEnvironment();
 
@@ -45,6 +51,7 @@ export class VetScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
+      store.streetEntryFrom = 'vet';
       this.cleanupScene();
       this.scene.start('StreetScene');
     });

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { gameConfig } from './game/config';
+import { setupTouchControls } from './touchControls';
 
 const container = document.getElementById('root')!;
 container.innerHTML = `
@@ -52,3 +53,6 @@ container.innerHTML = `
 `;
 
 new Phaser.Game(gameConfig);
+
+// On touch devices, add an on-screen control pad (no-op on desktop).
+setupTouchControls();

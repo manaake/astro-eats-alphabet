@@ -66,6 +66,7 @@ export class BeachScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
+      getStore().streetEntryFrom = 'beach';
       this.cleanupScene();
       this.scene.start('StreetScene');
     });
@@ -116,6 +117,12 @@ export class BeachScene extends Phaser.Scene {
     const store = getStore();
     this.player.update();
 
+    // Octopus (O) is hidden until Astro has super-smell
+    const oItem = this.items.find(i => i.letter === 'O');
+    if (oItem && !oItem.collected) {
+      oItem.isHidden = !store.superSmell;
+    }
+
     for (const item of this.items) {
       item.update();
     }
@@ -132,11 +139,22 @@ export class BeachScene extends Phaser.Scene {
     let nearestDist = Infinity;
 
     for (const item of this.items) {
-      if (item.collected) continue;
+      if (item.collected || item.isHidden) continue;
       const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, item.x, item.y);
       if (dist < this.player.getInteractRadius() && dist < nearestDist) {
         nearestDist = dist;
         nearestItem = item;
+      }
+    }
+
+    // Hint when near hidden O without super-smell
+    if (!store.superSmell) {
+      const oItem = this.items.find(i => i.letter === 'O' && !i.collected);
+      if (oItem) {
+        const oDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, oItem.x, oItem.y);
+        if (oDist < 80 && !nearestItem) {
+          promptText = 'Something smells here... find Buddy the dog and sniff!';
+        }
       }
     }
 
@@ -170,7 +188,7 @@ export class BeachScene extends Phaser.Scene {
       let nearest: Item | null = null;
       let nDist = Infinity;
       for (const item of this.items) {
-        if (item.collected) continue;
+        if (item.collected || item.isHidden) continue;
         const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, item.x, item.y);
         if (d < nDist) { nDist = d; nearest = item; }
       }

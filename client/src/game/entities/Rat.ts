@@ -5,7 +5,7 @@ type RatState = 'seekItem' | 'returnToPlayer' | 'idle';
 
 export class Rat extends Phaser.Physics.Arcade.Sprite {
   private graphics!: Phaser.GameObjects.Graphics;
-  private state: RatState = 'idle';
+  private ratState: RatState = 'idle';
   private targetItem: Item | null = null;
   private playerRef: Phaser.Physics.Arcade.Sprite | null = null;
   private speed: number = 100;
@@ -26,7 +26,7 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
   assignTarget(item: Item, player: Phaser.Physics.Arcade.Sprite): void {
     this.targetItem = item;
     this.playerRef = player;
-    this.state = 'seekItem';
+    this.ratState = 'seekItem';
   }
 
   private safeSetVelocity(vx: number, vy: number) {
@@ -38,9 +38,9 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
   update() {
     this.graphics.clear();
 
-    if (this.state === 'seekItem' && this.targetItem) {
+    if (this.ratState === 'seekItem' && this.targetItem) {
       if (this.targetItem.collected) {
-        this.state = 'idle';
+        this.ratState = 'idle';
         this.safeSetVelocity(0, 0);
         return;
       }
@@ -48,17 +48,17 @@ export class Rat extends Phaser.Physics.Arcade.Sprite {
       const dist = Phaser.Math.Distance.Between(this.x, this.y, this.targetItem.x, this.targetItem.y);
       if (dist < 15) {
         this.carriedItem = this.targetItem;
-        this.state = 'returnToPlayer';
+        this.ratState = 'returnToPlayer';
       } else {
         const angle = Phaser.Math.Angle.Between(this.x, this.y, this.targetItem.x, this.targetItem.y);
         this.safeSetVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
       }
-    } else if (this.state === 'returnToPlayer' && this.playerRef && this.carriedItem) {
+    } else if (this.ratState === 'returnToPlayer' && this.playerRef && this.carriedItem) {
       const dist = Phaser.Math.Distance.Between(this.x, this.y, this.playerRef.x, this.playerRef.y);
       if (dist < 25) {
         this.carriedItem.setItemPosition(this.playerRef.x + Phaser.Math.Between(-20, 20), this.playerRef.y + Phaser.Math.Between(10, 30));
         this.carriedItem.delivered = true;
-        this.state = 'idle';
+        this.ratState = 'idle';
         this.safeSetVelocity(0, 0);
         this.carriedItem = null;
       } else {

@@ -7,14 +7,15 @@ import { HudScene } from './HudScene';
 import { WORLD_W, WORLD_H } from '../constants';
 
 const SCHOOL_ITEMS: ItemConfig[] = [
-  { letter: 'L', name: 'Litter Box', color: 0xb5651d, x: 350, y: 150, shape: 'rect' },
-  { letter: 'M', name: 'Mouldy Meat Pie', color: 0x6b8e23, x: 700, y: 120, shape: 'circle' },
-  { letter: 'N', name: 'Nasty Nappy Bin', color: 0x7f8c8d, x: 150, y: 350, shape: 'rect' },
-  { letter: 'P', name: 'Pencil Case', color: 0x1abc9c, x: 600, y: 200, shape: 'rect' },
-  { letter: 'Q', name: 'Questionable Quiche', color: 0xd4a574, x: 450, y: 450, shape: 'triangle' },
-  { letter: 'U', name: 'Used Tissue', color: 0xf0e6d2, x: 300, y: 500, shape: 'rect' },
-  { letter: 'X', name: 'Xylophone', color: 0xe74c3c, x: 700, y: 400, shape: 'rect' },
-  { letter: 'Y', name: 'Yoghurt Lid', color: 0xffc0cb, x: 500, y: 550, shape: 'circle' },
+  { letter: 'G', name: 'Glue Stick',          color: 0x1565C0, x: 220, y: 200, shape: 'rect'     },
+  { letter: 'L', name: 'Litter Box',           color: 0xD7CCC8, x: 350, y: 150, shape: 'rect'     },
+  { letter: 'M', name: 'Mouldy Meat Pie',      color: 0xA1887F, x: 700, y: 120, shape: 'circle'   },
+  { letter: 'N', name: 'Nasty Nappy Bin',      color: 0x90A4AE, x: 150, y: 350, shape: 'rect'     },
+  { letter: 'P', name: 'Pencil Case',          color: 0x1565C0, x: 600, y: 200, shape: 'rect'     },
+  { letter: 'Q', name: 'Questionable Quiche',  color: 0xD4A04A, x: 450, y: 450, shape: 'circle'   },
+  { letter: 'U', name: 'Used Tissue',          color: 0xF5F5F5, x: 300, y: 500, shape: 'rect'     },
+  { letter: 'X', name: 'Xylophone',            color: 0xE53935, x: 700, y: 400, shape: 'rect'     },
+  { letter: 'Y', name: 'Yoghurt Lid',          color: 0xCFD8DC, x: 500, y: 550, shape: 'circle'   },
 ];
 
 const RULER_ITEM: ItemConfig = {
@@ -105,6 +106,7 @@ export class SchoolScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, exitZone, () => {
       if (this.transitioning) return;
       this.transitioning = true;
+      getStore().streetEntryFrom = 'school';
       this.cleanupScene();
       this.scene.start('StreetScene');
     });
@@ -265,6 +267,9 @@ export class SchoolScene extends Phaser.Scene {
     }
 
     switch (item.letter) {
+      case 'G':
+        this.showEffect(item.x, item.y, 'G! Glued your snout!');
+        break;
       case 'L':
         this.showEffect(item.x, item.y, 'L! Stink cloud!');
         break;
@@ -309,6 +314,7 @@ export class SchoolScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(50);
 
     this.time.delayedCall(1000, () => {
+      getStore().streetEntryFrom = 'school';
       this.cleanupScene();
       this.scene.start('StreetScene');
     });
