@@ -30,6 +30,12 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        home: path.resolve(import.meta.dirname, "client", "index.html"),
+        astroEats: path.resolve(import.meta.dirname, "client", "astro-eats", "index.html"),
+      },
+    },
   },
   server: {
     fs: {
